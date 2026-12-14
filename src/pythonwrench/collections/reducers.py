@@ -37,16 +37,14 @@ def reduce_add(
     /,
     *,
     start: T_SupportsAdd,
-) -> T_SupportsAdd:
-    """Perform the reduce add operation."""
+) -> T_SupportsAdd: ...
 
 
 @overload
 def reduce_add(
     *args: T_SupportsAdd,
     start: T_SupportsAdd,
-) -> T_SupportsAdd:
-    """Perform the reduce add operation."""
+) -> T_SupportsAdd: ...
 
 
 @overload
@@ -55,8 +53,7 @@ def reduce_add(
     /,
     *args: T_SupportsAdd,
     start: Optional[T_SupportsAdd] = None,
-) -> T_SupportsAdd:
-    """Perform the reduce add operation."""
+) -> T_SupportsAdd: ...
 
 
 def reduce_add(*args, start=None):
@@ -70,16 +67,14 @@ def reduce_and(
     /,
     *,
     start: T_SupportsAnd,
-) -> T_SupportsAnd:
-    """Perform the reduce and operation."""
+) -> T_SupportsAnd: ...
 
 
 @overload
 def reduce_and(
     *args: T_SupportsAnd,
     start: T_SupportsAnd,
-) -> T_SupportsAnd:
-    """Perform the reduce and operation."""
+) -> T_SupportsAnd: ...
 
 
 @overload
@@ -88,8 +83,7 @@ def reduce_and(
     /,
     *args: T_SupportsAnd,
     start: Optional[T_SupportsAnd] = None,
-) -> T_SupportsAnd:
-    """Perform the reduce and operation."""
+) -> T_SupportsAnd: ...
 
 
 def reduce_and(*args, start=None):
@@ -103,16 +97,14 @@ def reduce_matmul(
     /,
     *,
     start: T_SupportsMatmul,
-) -> T_SupportsMatmul:
-    """Perform the reduce matmul operation."""
+) -> T_SupportsMatmul: ...
 
 
 @overload
 def reduce_matmul(
     *args: T_SupportsMatmul,
     start: T_SupportsMatmul,
-) -> T_SupportsMatmul:
-    """Perform the reduce matmul operation."""
+) -> T_SupportsMatmul: ...
 
 
 @overload
@@ -121,8 +113,7 @@ def reduce_matmul(
     /,
     *args: T_SupportsMatmul,
     start: Optional[T_SupportsMatmul] = None,
-) -> T_SupportsMatmul:
-    """Perform the reduce matmul operation."""
+) -> T_SupportsMatmul: ...
 
 
 def reduce_matmul(*args, start=None):
@@ -136,16 +127,14 @@ def reduce_mul(
     /,
     *,
     start: T_SupportsMul,
-) -> T_SupportsMul:
-    """Perform the reduce mul operation."""
+) -> T_SupportsMul: ...
 
 
 @overload
 def reduce_mul(
     *args: T_SupportsMul,
     start: T_SupportsMul,
-) -> T_SupportsMul:
-    """Perform the reduce mul operation."""
+) -> T_SupportsMul: ...
 
 
 @overload
@@ -154,8 +143,7 @@ def reduce_mul(
     /,
     *args: T_SupportsMul,
     start: Optional[T_SupportsMul] = None,
-) -> T_SupportsMul:
-    """Perform the reduce mul operation."""
+) -> T_SupportsMul: ...
 
 
 def reduce_mul(*args, start=None):
@@ -169,16 +157,14 @@ def reduce_or(
     /,
     *,
     start: T_SupportsOr,
-) -> T_SupportsOr:
-    """Perform the reduce or operation."""
+) -> T_SupportsOr: ...
 
 
 @overload
 def reduce_or(
     *args: T_SupportsOr,
     start: T_SupportsOr,
-) -> T_SupportsOr:
-    """Perform the reduce or operation."""
+) -> T_SupportsOr: ...
 
 
 @overload
@@ -187,8 +173,7 @@ def reduce_or(
     /,
     *args: T_SupportsOr,
     start: Optional[T_SupportsOr] = None,
-) -> T_SupportsOr:
-    """Perform the reduce or operation."""
+) -> T_SupportsOr: ...
 
 
 def reduce_or(*args, start=None):
@@ -202,7 +187,7 @@ def _reduce(
     op_fn: Callable[[T, T], T],
     type_: Type[T],
 ) -> T:
-    """Perform the reduce operation."""
+
     if isinstance_generic(args, Tuple[Iterable[type_]]):
         it_or_args = args[0]
     elif isinstance_generic(args, Tuple[type_, ...]):
@@ -236,16 +221,14 @@ def sum(
     /,
     *,
     start: T_SupportsAdd = 0,
-) -> T_SupportsAdd:
-    """Perform the sum operation."""
+) -> T_SupportsAdd: ...
 
 
 @overload
 def sum(
     *args: T_SupportsAdd,
     start: T_SupportsAdd = 0,
-) -> T_SupportsAdd:
-    """Perform the sum operation."""
+) -> T_SupportsAdd: ...
 
 
 @overload
@@ -254,8 +237,7 @@ def sum(
     /,
     *args: T_SupportsAdd,
     start: Optional[T_SupportsAdd] = 0,
-) -> T_SupportsAdd:
-    """Perform the sum operation."""
+) -> T_SupportsAdd: ...
 
 
 # note: we do not use function_alias because start arg has default value of 0
@@ -270,16 +252,14 @@ def prod(
     /,
     *,
     start: T_SupportsMul = 1,
-) -> T_SupportsMul:
-    """Perform the prod operation."""
+) -> T_SupportsMul: ...
 
 
 @overload
 def prod(
     *args: T_SupportsMul,
     start: T_SupportsMul = 1,
-) -> T_SupportsMul:
-    """Perform the prod operation."""
+) -> T_SupportsMul: ...
 
 
 @overload
@@ -288,8 +268,7 @@ def prod(
     /,
     *args: T_SupportsMul,
     start: Optional[T_SupportsMul] = 1,
-) -> T_SupportsMul:
-    """Perform the prod operation."""
+) -> T_SupportsMul: ...
 
 
 # note: we do not use function_alias because start arg has default value of 1
@@ -299,10 +278,8 @@ def prod(*args, start: Any = 1):
 
 
 @function_alias(reduce_and)
-def intersect(*args, **kwargs):
-    """Perform the intersect operation."""
+def intersect(*args, **kwargs): ...
 
 
 @function_alias(reduce_or)
-def union(*args, **kwargs):
-    """Perform the union operation."""
+def union(*args, **kwargs): ...

@@ -322,7 +322,7 @@ def _serialize_csv(
     replace_newline_by: Optional[str] = "\\n",
     **csv_writer_kwds,
 ) -> None:
-    """Perform the serialize csv operation."""
+
     if to_builtins:
         data = as_builtin(data)
 
@@ -386,7 +386,7 @@ def _serialize_csv(
     if replace_newline_by is not None:
 
         def _replace_newline(s):
-            """Perform the replace newline operation."""
+
             if not isinstance(s, str):
                 return s
             else:
@@ -410,7 +410,7 @@ def _serialize_csv(
 
 
 def _stringify(x: Any) -> Any:
-    """Perform the stringify operation."""
+
     if isinstance(x, str):
         return x
     elif isinstance(x, dict):

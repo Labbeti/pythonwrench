@@ -73,7 +73,7 @@ def check_args_types(fn: Callable[P, T]) -> Callable[P, T]:
     argnames = list(annotations.keys())
 
     def _wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
-        """Perform the wrapper operation."""
+
         num_positional = len(args)
         given_kwargs = dict(zip(argnames[:num_positional], args))
         given_kwargs.update(kwargs)
@@ -248,7 +248,7 @@ def isinstance_parametrized(*args, **kwargs): ...
 
 
 def _isinstance_generic_typed_dict(obj: Any, target_type: type) -> bool:
-    """Perform the isinstance generic typed dict operation."""
+
     if not isinstance_generic(obj, Dict[str, Any]):
         return False
 
@@ -600,7 +600,7 @@ def is_special_form(x: Any) -> bool:
 
 
 def _safe_isin(x: Any, targets: Iterable) -> bool:
-    """Perform the safe isin operation."""
+
     for alias in targets:
         if (x == alias) is True:
             return True
@@ -608,7 +608,7 @@ def _safe_isin(x: Any, targets: Iterable) -> bool:
 
 
 def _is_callable_type(x: Any) -> bool:
-    """Perform the is callable type operation."""
+
     return x in (Callable, _RuntimeCallable)
 
 

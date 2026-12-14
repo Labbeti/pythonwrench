@@ -219,7 +219,7 @@ def get_null_logger() -> Logger:
 
 
 def _get_loggers(pkg_name_log_arg: PackageOrLoggerList) -> List[Logger]:
-    """Perform the get loggers operation."""
+
     if pkg_name_log_arg is None or isinstance(
         pkg_name_log_arg, (str, Logger, ModuleType)
     ):
@@ -274,7 +274,7 @@ class MkdirFileHandler(FileHandler):
 
 
 def _verbose_to_logging_level(verbose: int) -> int:
-    """Perform the verbose to logging level operation."""
+
     if verbose <= VERBOSE_ERROR:
         level = logging.ERROR
     elif verbose == VERBOSE_WARNING:

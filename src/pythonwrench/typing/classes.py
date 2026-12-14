@@ -67,7 +67,7 @@ class NamedTupleInstance(Protocol):
     _field_defaults: Dict[str, Any]
 
     def _asdict(self) -> Dict[str, Any]:
-        """Perform the asdict operation."""
+
         raise NotImplementedError
 
     def __getitem__(self, idx, /):

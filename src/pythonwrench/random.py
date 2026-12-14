@@ -13,8 +13,7 @@ def randstr(
     *,
     letters: Iterable[str] = string.ascii_letters,
     seed: Optional[int] = None,
-) -> str:
-    """Perform the randstr operation."""
+) -> str: ...
 
 
 @overload
@@ -25,8 +24,7 @@ def randstr(
     *,
     letters: Iterable[str] = string.ascii_letters,
     seed: Optional[int] = None,
-) -> str:
-    """Perform the randstr operation."""
+) -> str: ...
 
 
 def randstr(

@@ -51,8 +51,7 @@ def register_checksum_fn(
     *,
     custom_predicate: None = None,
     priority: int = 0,
-) -> Callable:
-    """Perform the register checksum fn operation."""
+) -> Callable: ...
 
 
 @overload
@@ -61,8 +60,7 @@ def register_checksum_fn(
     *,
     custom_predicate: Predicate,
     priority: int = 0,
-) -> Callable:
-    """Perform the register checksum fn operation."""
+) -> Callable: ...
 
 
 def register_checksum_fn(
@@ -370,7 +368,7 @@ if _CHECKSUM_PROTOCOLS:
 
 # Private functions
 def _checksum_bytes_bytearray(x: Union[bytes, bytearray], **kwargs) -> int:
-    """Perform the checksum bytes bytearray operation."""
+
     xint = zlib.crc32(x) % (1 << 32)
     return _terminate_checksum(
         xint,
@@ -380,7 +378,7 @@ def _checksum_bytes_bytearray(x: Union[bytes, bytearray], **kwargs) -> int:
 
 
 def _checksum_iterable(x: Iterable, **kwargs) -> int:
-    """Perform the checksum iterable operation."""
+
     accumulator = kwargs.pop("accumulator", 0) + _cached_checksum_str(get_fullname(x))
     csum = sum(
         checksum_any(xi, accumulator=accumulator + (i + 1), **kwargs) * (i + 1)
@@ -390,7 +388,7 @@ def _checksum_iterable(x: Iterable, **kwargs) -> int:
 
 
 def _checksum_mapping(x: Mapping, **kwargs) -> int:
-    """Perform the checksum mapping operation."""
+
     kwargs["accumulator"] = kwargs.get("accumulator", 0) + _cached_checksum_str(
         get_fullname(x)
     )
@@ -403,7 +401,7 @@ def _terminate_checksum(x: int, fullname: str, **kwargs) -> int:
 
 
 def _add_type_checksum_to_accumulator(x: Any, kwargs: Dict[str, Any]) -> Dict[str, Any]:
-    """Perform the add type checksum to accumulator operation."""
+
     kwargs["accumulator"] = kwargs.get("accumulator", 0) + _cached_checksum_str(
         get_fullname(x)
     )
@@ -412,12 +410,12 @@ def _add_type_checksum_to_accumulator(x: Any, kwargs: Dict[str, Any]) -> Dict[st
 
 @lru_cache(maxsize=None)
 def _cached_checksum_str(x: str) -> int:
-    """Perform the cached checksum str operation."""
+
     return zlib.crc32(x.encode()) % (1 << 32)
 
 
 def __interpret_float_as_int(x: float) -> int:
-    """Perform the interpret float as int operation."""
+
     xbytes = struct.pack(">d", x)
     xint = struct.unpack(">q", xbytes)[0]
     return xint

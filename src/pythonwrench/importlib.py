@@ -77,7 +77,7 @@ def search_submodules(
         root: ModuleType,
         accumulator: Dict[ModuleType, None],
     ) -> Dict[ModuleType, None]:
-        """Perform the impl operation."""
+
         attrs = [getattr(root, attr_name) for attr_name in dir(root)]
         submodules = [
             attr
@@ -176,11 +176,10 @@ def requires_packages(
         raise TypeError(f"Invalid arguments types {(arg0,) + args}.")
 
     def _wrap(fn: Callable[P, T]) -> Callable[P, T]:
-        """Perform the wrap operation."""
 
         @wraps(fn)
         def _impl(*args: P.args, **kwargs: P.kwargs) -> T:
-            """Perform the impl operation."""
+
             missing = [pkg for pkg in packages if not is_available_package(pkg)]
             if len(missing) == 0:
                 return fn(*args, **kwargs)
@@ -240,7 +239,7 @@ def import_if_available(
     *,
     module_fallback: Optional[T_ModuleType] = None,
 ) -> Union[ModuleType, T_ModuleType]:
-    """Perform the import if available operation."""
+
     if is_available_package(name):
         return __import__(name)
     elif module_fallback is None:

@@ -46,7 +46,7 @@ def filter_iter_with_patterns(
     match_fn: MatchLike = re.search,
     key: Optional[Callable[[str], str]] = None,
 ) -> List[str]:
-    """Perform the filter with patterns operation."""
+
     if include is None:
         include = ".*"
     if exclude is None:
@@ -95,7 +95,7 @@ def filter_dict_with_patterns(
     exclude: Optional[PatternListLike] = (),
     match_fn: MatchLike = re.search,
 ) -> Dict[K, V]:
-    """Perform the filter with patterns operation."""
+
     if by == "key":
 
         def predicate(item: Tuple[K, V]) -> bool:
@@ -145,7 +145,7 @@ def sort_with_patterns(
     match_fn: MatchLike = re.search,
     reverse: bool = False,
 ) -> List[str]:
-    """Perform the sort with patterns operation."""
+
     key_fn = get_key_fn(patterns, match_fn=match_fn)
     x = sorted(x, key=key_fn, reverse=reverse)
     return x

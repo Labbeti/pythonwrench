@@ -223,7 +223,7 @@ def _serialize_json(
     to_builtins: bool = False,
     **json_dumps_kwds,
 ) -> None:
-    """Perform the serialize json operation."""
+
     if to_builtins:
         data = as_builtin(data)
     return json.dump(data, buffer, **json_dumps_kwds)

@@ -186,7 +186,7 @@ def repeat_fn(f: Callable[[T], T], n: int) -> Callable[[T], T]:
 
 
 def _get_code_and_start(fn: Callable) -> Tuple[CodeType, int]:
-    """Perform the get code and start operation."""
+
     if inspect.isfunction(fn):
         code = fn.__code__
         start = 0

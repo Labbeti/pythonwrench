@@ -43,7 +43,7 @@ class TreeArgs:
 
 
 def main_tree() -> None:
-    """Perform the main tree operation."""
+
     args = parse_args_using_dataclass(TreeArgs, positionals=["root"])
     print_tree(
         root=args.root,

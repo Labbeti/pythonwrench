@@ -333,7 +333,7 @@ def add_dataclass_fields_to_parser(
     argprefix: str = "",
     positionals: Iterable[str] = (),
 ) -> ArgumentParser:
-    """Perform the add dataclass fields to parser operation."""
+
     if parser is None:
         parser = ArgumentParser()
     positionals = dict.fromkeys(positionals)
@@ -433,7 +433,7 @@ def _get_kwds_for_type(
     list_parsing: Optional[ListParsing],
     bool_action: BoolAction,
 ) -> Dict[str, Any]:
-    """Perform the get kwds for type operation."""
+
     field_type = _unwrap_initvar(field_type)
     if bool_action == "bool_optional":
         bool_action = BooleanOptionalAction
@@ -510,5 +510,4 @@ def _iter_init_fields(
 
 # ALIASES
 @deprecated_alias(add_dataclass_fields_to_parser)
-def new_parser_from_dataclass(*args, **kwargs):
-    """Perform the new parser from dataclass operation."""
+def new_parser_from_dataclass(*args, **kwargs): ...

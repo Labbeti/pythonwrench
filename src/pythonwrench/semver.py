@@ -219,11 +219,11 @@ class Version:
         self.patch = new_value
 
     def without_prerelease(self) -> "Version":
-        """Perform the without prerelease operation."""
+
         return Version(self.major, self.minor, self.patch, None, self.buildmetadata)
 
     def without_buildmetadata(self) -> "Version":
-        """Perform the without buildmetadata operation."""
+
         return Version(self.major, self.minor, self.patch, self.prerelease, None)
 
     def next_major(
@@ -231,7 +231,7 @@ class Version:
         keep_prerelease: bool = False,
         keep_buildmetadata: bool = False,
     ) -> "Version":
-        """Perform the next major operation."""
+
         prerelease = self.prerelease if keep_prerelease else None
         buildmetadata = self.buildmetadata if keep_buildmetadata else None
         return Version(
@@ -247,7 +247,7 @@ class Version:
         keep_prerelease: bool = False,
         keep_buildmetadata: bool = False,
     ) -> "Version":
-        """Perform the next minor operation."""
+
         prerelease = self.prerelease if keep_prerelease else None
         buildmetadata = self.buildmetadata if keep_buildmetadata else None
         return Version(
@@ -263,7 +263,7 @@ class Version:
         keep_prerelease: bool = False,
         keep_buildmetadata: bool = False,
     ) -> "Version":
-        """Perform the next patch operation."""
+
         prerelease = self.prerelease if keep_prerelease else None
         buildmetadata = self.buildmetadata if keep_buildmetadata else None
         return Version(
@@ -305,7 +305,7 @@ class Version:
         return version_tuple  # type: ignore
 
     def equals(self, other: Any, *, ignore_buildmetadata: bool = False) -> bool:
-        """Perform the equals operation."""
+
         if isinstance(other, (Mapping, tuple, str)):
             other = Version(other)
         # note: use self.__class__ to avoid error cause by 'pytest -v test' collect
@@ -348,7 +348,7 @@ class Version:
 def _compare_lt(
     x: Union[Version, Mapping, tuple, str], y: Union[Version, Mapping, tuple, str]
 ) -> bool:
-    """Perform the compare lt operation."""
+
     if isinstance(x, (Mapping, tuple, str)):
         x = Version(x)
     if isinstance(y, (Mapping, tuple, str)):

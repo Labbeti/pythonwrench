@@ -69,8 +69,7 @@ def _setup_output_fpath(
     overwrite: Optional[bool] = None,
     make_parents: bool = True,
     absolute: bool = True,
-) -> Path:
-    """Perform the setup output fpath operation."""
+) -> Path: ...
 
 
 @overload
@@ -81,8 +80,7 @@ def _setup_output_fpath(
     overwrite: Optional[bool] = None,
     make_parents: bool = True,
     absolute: bool = True,
-) -> TextIOWrapper:
-    """Perform the setup output fpath operation."""
+) -> TextIOWrapper: ...
 
 
 @overload
@@ -93,8 +91,7 @@ def _setup_output_fpath(
     overwrite: Optional[bool] = None,
     make_parents: bool = True,
     absolute: bool = True,
-) -> None:
-    """Perform the setup output fpath operation."""
+) -> None: ...
 
 
 def _setup_output_fpath(

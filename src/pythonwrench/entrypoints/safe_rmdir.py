@@ -42,7 +42,7 @@ class SafeRmdirArgs:
 
 
 def main_safe_rmdir() -> None:
-    """Perform the main safe rmdir operation."""
+
     args = parse_args_using_dataclass(SafeRmdirArgs, posonly_for_required=True)
     print_safe_rmdir(
         root=args.root,
@@ -63,7 +63,7 @@ def print_safe_rmdir(
     dry_run: bool = False,
     verbose: int = 0,
 ) -> None:
-    """Perform the print safe rmdir operation."""
+
     deleted, reviewed = safe_rmdir(
         root=root,
         rm_root=rm_root,

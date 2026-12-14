@@ -32,12 +32,12 @@ class StrEnum(str, Enum):
 
     @staticmethod
     def _generate_next_value_(name, start, count, last_values) -> str:
-        """Perform the generate next value operation."""
+
         return name
 
     @property
     def value(self) -> str:
-        """Perform the value operation."""
+
         return self._value_
 
     def __eq__(self, other: object) -> bool:

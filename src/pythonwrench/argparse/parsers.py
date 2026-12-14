@@ -50,23 +50,21 @@ _PARSER_REGISTRY: List[Tuple[Union[TargetType, Predicate], Callable]] = []
 def register_parser_fn(
     type_: Union[TargetType[T], Predicate, None],
     fn: None = None,
-) -> Callable[[T_Callable], T_Callable]:
-    """Perform the register parser fn operation."""
+) -> Callable[[T_Callable], T_Callable]: ...
 
 
 @overload
 def register_parser_fn(
     type_: Union[TargetType[T], Predicate, None],
     fn: T_Callable,
-) -> T_Callable:
-    """Perform the register parser fn operation."""
+) -> T_Callable: ...
 
 
 def register_parser_fn(
     type_: Union[TargetType[T], Predicate, None],
     fn: Optional[Callable] = None,
 ) -> Callable:
-    """Perform the register parser fn operation."""
+
     if type_ is None:
         type_ = NoneType
 
@@ -255,34 +253,34 @@ def _parse_to_str(x: str, **kwds) -> str:
 
 
 def _has_literal_origin(x: Any) -> bool:
-    """Perform the is literal type operation."""
+
     origin = get_origin(x)
     return origin is Literal
 
 
 def _has_union_origin(x: Any) -> bool:
-    """Perform the is union type operation."""
+
     origin = get_origin(x)
     return _is_union_type(origin)
 
 
 def _is_enum_type(x: Any, **kwds) -> bool:
-    """Perform the is enum type operation."""
+
     return isinstance(x, type) and issubclass(x, Enum)
 
 
 def _is_iterable_type_like(x: Any) -> bool:
-    """Perform the is iterable type like operation."""
+
     return any(xi in (list, Iterable, _RuntimeIterable) for xi in (x, get_origin(x)))
 
 
 def _is_optional_type(x: Any) -> bool:
-    """Perform the is optional type operation."""
+
     return getattr(x, "__name__", None) == "Optional"
 
 
 def _is_enum_for_parsing(x: Any, **kwds) -> bool:
-    """Perform the is enum for parsing operation."""
+
     return _is_enum_type(x)
 
 
@@ -292,22 +290,22 @@ def _is_iterable_type_like_for_parsing(
     list_parsing: ListParsing = "argparse",
     **kwds,
 ) -> bool:
-    """Perform the is iterable type like for parsing operation."""
+
     return (list_parsing == "brackets") and _is_iterable_type_like(x)
 
 
 def _is_literal_for_parsing(x: Any, **kwds) -> bool:
-    """Perform the is literal for parsing operation."""
+
     return _has_literal_origin(x)
 
 
 def _is_optional_for_parsing(x: Any, **kwds) -> bool:
-    """Perform the is optional for parsing operation."""
+
     return _is_optional_type(x)
 
 
 def _is_union_for_parsing(x: Any, **kwds) -> bool:
-    """Perform the is union for parsing operation."""
+
     return _has_union_origin(x)
 
 
@@ -424,7 +422,7 @@ def _parse_to_one_of(
     """Parse to one of."""
 
     def key_fn(xi: Any) -> int:
-        """Perform the key fn operation."""
+
         if xi is str:
             return 1
         else:
@@ -525,7 +523,6 @@ def parse_to_optional_str(
 
 
 def _handle_output(x: str, handle_exception: HandleException, output: Any) -> Any:
-    """Perform the handle output operation."""
     if not isinstance(output, Exception):
         return output
     elif handle_exception == "ignore":
@@ -540,7 +537,6 @@ def _handle_output(x: str, handle_exception: HandleException, output: Any) -> An
 
 
 def _sanitize_values(values: Union[str, Iterable[str]]) -> List[str]:
-    """Perform the sanitize values operation."""
     if isinstance(values, str):
         values = [values]
     else:
@@ -551,7 +547,6 @@ def _sanitize_values(values: Union[str, Iterable[str]]) -> List[str]:
 def _str_in(
     x: str, values: Union[List[str], Tuple[str, ...]], case_sensitive: bool
 ) -> bool:
-    """Perform the str in operation."""
     if case_sensitive:
         return x in values
     else:
@@ -560,50 +555,40 @@ def _str_in(
 
 # ALIASES
 @deprecated_alias(get_parse_fn)
-def parse_to(*args, **kwds):
-    """Parse to."""
+def parse_to(*args, **kwds): ...
 
 
 @deprecated_alias(parse_to_type)
-def str_to_type(*args, **kwds):
-    """Perform the str to type operation."""
+def str_to_type(*args, **kwds): ...
 
 
 @deprecated_alias(parse_to_bool)
-def str_to_bool(*args, **kwds):
-    """Perform the str to bool operation."""
+def str_to_bool(*args, **kwds): ...
 
 
 @deprecated_alias(parse_to_float)
-def str_to_float(*args, **kwds):
-    """Perform the str to float operation."""
+def str_to_float(*args, **kwds): ...
 
 
 @deprecated_alias(parse_to_int)
-def str_to_int(*args, **kwds):
-    """Perform the str to int operation."""
+def str_to_int(*args, **kwds): ...
 
 
 @deprecated_alias(parse_to_none)
-def str_to_none(*args, **kwds):
-    """Perform the str to none operation."""
+def str_to_none(*args, **kwds): ...
 
 
 @deprecated_alias(parse_to_optional_bool)
-def str_to_optional_bool(*args, **kwds):
-    """Perform the str to optional bool operation."""
+def str_to_optional_bool(*args, **kwds): ...
 
 
 @deprecated_alias(parse_to_optional_float)
-def str_to_optional_float(*args, **kwds):
-    """Perform the str to optional float operation."""
+def str_to_optional_float(*args, **kwds): ...
 
 
 @deprecated_alias(parse_to_optional_int)
-def str_to_optional_int(*args, **kwds):
-    """Perform the str to optional int operation."""
+def str_to_optional_int(*args, **kwds): ...
 
 
 @deprecated_alias(parse_to_optional_str)
-def str_to_optional_str(*args, **kwds):
-    """Perform the str to optional str operation."""
+def str_to_optional_str(*args, **kwds): ...

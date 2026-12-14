@@ -82,7 +82,7 @@ def _decorator_factory(
         post_fn = return_none
 
     def wrapper_factory(fn: T_Function) -> T_Function:
-        """Perform the wrapper factory operation."""
+
         if inner_fn is None:
             _inner_fn = fn
         else:
@@ -90,7 +90,7 @@ def _decorator_factory(
 
         @wraps(_inner_fn)
         def wrapped(*args, **kwargs):
-            """Perform the wrapped operation."""
+
             pre_fn(fn, *args, **kwargs)
             result = _inner_fn(*args, **kwargs)
             post_fn(fn, *args, **kwargs)
@@ -120,7 +120,7 @@ class _FunctionRegistry(Generic[T_Output]):
         custom_predicate: Optional[Predicate] = None,
         priority: int = 0,
     ) -> Callable[[T], T_Output]:
-        """Perform the register operation."""
+
         return self.register_decorator(
             class_or_tuple,
             custom_predicate=custom_predicate,
@@ -134,13 +134,13 @@ class _FunctionRegistry(Generic[T_Output]):
         custom_predicate: Optional[Predicate] = None,
         priority: int = 0,
     ) -> Callable:
-        """Perform the register decorator operation."""
+
         if (class_or_tuple is None) == (custom_predicate is None):
             msg = f"Invalid combinaison of arguments: {class_or_tuple=} and {custom_predicate=}. (only one of them must be None)"
             raise ValueError(msg)
 
         def _impl(new_fn: Callable[[T], T_Output]) -> Callable[[T], T_Output]:
-            """Perform the impl operation."""
+
             new_value = (class_or_tuple, custom_predicate, priority)
             self.fns = _insert_in_dict(
                 self.fns,
@@ -201,7 +201,7 @@ def _insert_in_dict(
     priority: int,
     priority_key: int,
 ) -> Dict:
-    """Perform the insert in dict operation."""
+
     if key in dic:
         return dic
     insert_index = _get_insertion_index(list(dic.values()), priority, priority_key)
@@ -211,7 +211,7 @@ def _insert_in_dict(
 
 
 def _get_insertion_index(lst: list, priority: int, priority_key: int) -> int:
-    """Perform the get insertion index operation."""
+
     for i, item in enumerate(lst):
         other_priority = item[priority_key]
         if priority >= other_priority:
@@ -264,7 +264,7 @@ def deprecated_alias(
         pre_fn = return_none
 
     def inner_pre_fn(fn, *args, **kwargs) -> None:
-        """Perform the inner pre fn operation."""
+
         msg = msg_fmt.format(fn_name=fn.__name__, alternative_name=alternative_name)
         warn_fn(msg)
         pre_fn(fn, *args, **kwargs)
@@ -279,8 +279,7 @@ def deprecated_function(
     *,
     msg_fmt: str = "Deprecated call to '{fn_name}'.",
     warn_fn: Callable[[str], Any] = partial(warn_once, category=DeprecationWarning),
-) -> Callable[[T_Function], T_Function]:
-    """Perform the deprecated function operation."""
+) -> Callable[[T_Function], T_Function]: ...
 
 
 @overload
@@ -290,8 +289,7 @@ def deprecated_function(
     *,
     msg_fmt: str = "Deprecated call to '{fn_name}'.",
     warn_fn: Callable[[str], Any] = partial(warn_once, category=DeprecationWarning),
-) -> T_Function:
-    """Perform the deprecated function operation."""
+) -> T_Function: ...
 
 
 def deprecated_function(
@@ -308,7 +306,7 @@ def deprecated_function(
         pre_fn = return_none
 
     def inner_pre_fn(fn, *args, **kwargs):
-        """Perform the inner pre fn operation."""
+
         msg = msg_fmt.format(fn_name=fn.__qualname__)
         warn_fn(msg)
         pre_fn(fn, *args, **kwargs)

@@ -204,7 +204,7 @@ def _serialize_jsonl(
     to_builtins: bool = False,
     **json_dumps_kwds,
 ) -> None:
-    """Perform the serialize jsonl operation."""
+
     if to_builtins:
         data = as_builtin(data)
 
