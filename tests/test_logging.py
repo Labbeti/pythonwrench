@@ -54,7 +54,9 @@ class TestOS(TestCase):
         )
         self.assertEqual(len(logger.handlers), handler_count)
         self.assertEqual(logger.level, logging.INFO)
-        self.assertEqual(logger.handlers[0].formatter._fmt, "UPDATED %(message)s")
+        formatter = logger.handlers[0].formatter
+        assert formatter is not None
+        self.assertEqual(formatter._fmt, "UPDATED %(message)s")
 
         other_stream = io.StringIO()
         setup_logging_level(
@@ -71,7 +73,9 @@ class TestOS(TestCase):
         setup_logging_level(
             logger, fmt="NO STREAMS %(message)s", stream=None, autoreload=False
         )
-        self.assertEqual(logger.handlers[0].formatter._fmt, "NO STREAMS %(message)s")
+        formatter = logger.handlers[0].formatter
+        assert formatter is not None
+        self.assertEqual(formatter._fmt, "NO STREAMS %(message)s")
         setup_logging_level(
             logger, set_fmt=False, stream=io.StringIO(), autoreload=False
         )

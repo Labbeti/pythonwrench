@@ -170,7 +170,8 @@ class TestYAML(TestCase):
             loads_yaml(malformed)
         self.assertIsNone(loads_yaml(malformed, on_error="return_default"))
         self.assertEqual(
-            loads_yaml(malformed, on_error="ignore", default={"ok": 1}), {"ok": 1}
+            loads_yaml(malformed, on_error="return_default", default={"ok": 1}),
+            {"ok": 1},
         )
         with self.assertRaises(ValueError):
             loads_yaml(malformed, on_error="bad")  # type: ignore[arg-type]
