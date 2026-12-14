@@ -84,6 +84,8 @@ yaml = [
 include = ["src"]
 exclude = ["**/__pycache__", '**/node_modules', '**/.*', '.venv']
 pythonVersion = "3.8"
+venvPath = "."
+venv = ".venv"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
