@@ -203,7 +203,7 @@ class Placeholder:
 
     def __init__(self, *args, **kwargs) -> None:
         """Initialize the instance."""
-        super().__init__()
+        object.__init__(self)
         self.__excluded_self_attrs = [
             "__file__",
             "__eq__",

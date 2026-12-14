@@ -6,7 +6,14 @@ import unittest
 from pathlib import Path
 from unittest import TestCase
 
-from pythonwrench.csv import dump_csv, dumps_csv, loads_csv, read_csv, save_csv
+from pythonwrench.csv import (
+    dump_csv,
+    dumps_csv,
+    load_csv,
+    loads_csv,
+    read_csv,
+    save_csv,
+)
 from pythonwrench.json import read_json, save_json
 from pythonwrench.jsonl import dumps_jsonl, loads_jsonl
 from pythonwrench.pickle import (
@@ -16,7 +23,15 @@ from pythonwrench.pickle import (
     read_pickle,
     save_pickle,
 )
-from pythonwrench.serialization.yaml import dumps_yaml, loads_yaml, yaml_is_available
+from pythonwrench.serialization.yaml import (
+    IgnoreTagLoader,
+    SplitTagLoader,
+    _yaml_fallback,
+    dumps_yaml,
+    loads_yaml,
+    yaml_is_available,
+)
+from pythonwrench.serialization.yaml.definitions import ParserError, ScannerError
 
 
 class TestCSV(TestCase):
@@ -60,6 +75,33 @@ class TestCSV(TestCase):
 
         data = loads_csv(dumped, lineterminator=lineterminator, orient="dict")
         assert data == expected
+
+    def test_csv_comments_stripping_and_validation(self) -> None:
+        content = "name , value \n# ignored, row \n alice , 1 \n"
+        self.assertEqual(
+            loads_csv(content, comment_start="#", strip_content=True),
+            [{"name": "alice", "value": "1"}],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tsv_path = Path(tmp) / "data.tsv"
+            tsv_path.write_text("a\tb\n1\t2\n")
+            self.assertEqual(
+                load_csv(tsv_path, delimiter=None, orient="dict"),
+                {"a": ["1"], "b": ["2"]},
+            )
+        with self.assertRaises(ValueError):
+            loads_csv("a,b\n1,2\n", orient="other")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            loads_csv("a,b\n1,2\n", delimiter=None)
+
+    def test_csv_dump_alignment_and_input_errors(self) -> None:
+        content = dumps_csv([{"a": "x\ny", "b": 2}], align_content=True)
+        self.assertIn("x\\ny", content)
+        self.assertIn("a", content)
+        with self.assertRaises(TypeError):
+            dumps_csv("not rows")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            dumps_csv({"a": [1], "b": [1, 2]})
 
 
 class TestJSON(TestCase):
@@ -120,6 +162,31 @@ class TestYAML(TestCase):
                 _ = dumps_yaml(data)
             with self.assertRaises(ImportError):
                 _ = loads_yaml("a: 1")
+
+    @unittest.skipUnless(yaml_is_available(), "PyYAML is optional")
+    def test_yaml_error_modes_and_custom_tag_loaders(self) -> None:
+        malformed = "a: ["
+        with self.assertRaises((ParserError, ScannerError)):
+            loads_yaml(malformed)
+        self.assertIsNone(loads_yaml(malformed, on_error="return_default"))
+        self.assertEqual(
+            loads_yaml(malformed, on_error="ignore", default={"ok": 1}), {"ok": 1}
+        )
+        with self.assertRaises(ValueError):
+            loads_yaml(malformed, on_error="bad")  # type: ignore[arg-type]
+
+        tagged = "value: !!python/tuple [1, 2]"
+        self.assertEqual(loads_yaml(tagged, Loader=IgnoreTagLoader), {"value": [1, 2]})
+        self.assertEqual(
+            loads_yaml(tagged, Loader=SplitTagLoader),
+            {"value": {"_target_": "yaml.org,2002:python/tuple", "_args_": [1, 2]}},
+        )
+
+    def test_optional_yaml_fallback_reports_missing_dependency(self) -> None:
+        with self.assertRaises(NotImplementedError):
+            _yaml_fallback.load("a: 1")
+        with self.assertRaises(NotImplementedError):
+            _yaml_fallback.dump({"a": 1})
 
 
 if __name__ == "__main__":
