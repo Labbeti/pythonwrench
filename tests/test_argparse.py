@@ -2,7 +2,7 @@
 
 import unittest
 from argparse import ArgumentParser, Namespace
-from dataclasses import asdict, dataclass, field
+from dataclasses import InitVar, asdict, dataclass, field
 from enum import Enum, auto
 from functools import partial
 from pathlib import Path
@@ -417,6 +417,67 @@ class TestDataclassParser(TestCase):
             argv=["Nested", "A", "--nested.command.value", "3"],
         )
         assert cfg == Cfg(Nested(A(3)))
+
+    def test_string_annotations(self) -> None:
+        @dataclass
+        class Cfg:
+            count: "int"
+
+        cfg = parse_args_using_dataclass(Cfg, argv=["--count", "3"])
+        assert cfg == Cfg(3)
+
+    def test_initvar_and_init_false_fields(self) -> None:
+        @dataclass
+        class Cfg:
+            seed: InitVar[int]
+            doubled: int = field(init=False)
+
+            def __post_init__(self, seed: int) -> None:
+                self.doubled = seed * 2
+
+        parser = add_dataclass_fields_to_parser(Cfg)
+        assert [action.dest for action in parser._actions] == ["help", "seed"]
+
+        cfg = parse_args_using_dataclass(Cfg, argv=["--seed", "4"])
+        assert cfg.doubled == 8
+
+    def test_optional_dataclass_subparser(self) -> None:
+        @dataclass
+        class Child:
+            value: int = 1
+
+        @dataclass
+        class Cfg:
+            child: Optional[Child] = None
+
+        assert parse_args_using_dataclass(Cfg, argv=[]) == Cfg()
+        assert parse_args_using_dataclass(Cfg, argv=["Child"]) == Cfg(Child())
+
+    def test_optional_dataclass_subparser_with_supplied_parser(self) -> None:
+        @dataclass
+        class Child:
+            value: int = 1
+
+        @dataclass
+        class Cfg:
+            child: Optional[Child] = field(default_factory=Child)
+
+        parser = ArgumentParser()
+        parser.add_argument("--verbose", action="store_true")
+        cfg = parse_args_using_dataclass(Cfg, parser=parser, argv=["--verbose"])
+        assert cfg == Cfg()
+
+    def test_required_dataclass_positional_subparser(self) -> None:
+        @dataclass
+        class Child:
+            value: int = 1
+
+        @dataclass
+        class Cfg:
+            child: Child
+
+        with self.assertRaises(SystemExit):
+            parse_args_using_dataclass(Cfg, argv=[], posonly_for_required=True)
 
     def test_posonly_for_required(self) -> None:
         @dataclass

@@ -35,7 +35,6 @@ class SupportsWrite(Protocol[T_ContentType]):
 
 
 class _BufferDuplicate(IOBase, Generic[T_IOType, T_ContentType]):
-    # TODO: use this class for serialization functions to store into file+buffer
     @overload
     def __init__(
         self: "_BufferDuplicate[TextIOBase, str]",

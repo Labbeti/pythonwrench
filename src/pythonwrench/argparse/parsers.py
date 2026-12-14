@@ -192,7 +192,9 @@ def parse_to_bool(
 
 @register_parser_fn(float)
 def parse_to_float(
-    x: str, handle_exception: HandleException = "raise", **kwds
+    x: str,
+    handle_exception: HandleException = "raise",
+    **kwds,
 ) -> float:
     """Parse to float."""
     try:
@@ -202,7 +204,11 @@ def parse_to_float(
 
 
 @register_parser_fn(int)
-def parse_to_int(x: str, handle_exception: HandleException = "raise", **kwds) -> int:
+def parse_to_int(
+    x: str,
+    handle_exception: HandleException = "raise",
+    **kwds,
+) -> int:
     """Parse to int."""
     try:
         return int(x)

@@ -2,7 +2,7 @@
 
 import copy
 from argparse import ArgumentParser, Namespace
-from dataclasses import MISSING, fields
+from dataclasses import MISSING, Field, InitVar, fields
 from typing import (
     Any,
     Dict,
@@ -15,6 +15,7 @@ from typing import (
     TypeVar,
     Union,
     get_args,
+    get_type_hints,
     overload,
 )
 
@@ -234,7 +235,7 @@ def parse_args_using_dataclass(
         return parsed
 
     accept_more_args = (init_parser is not None) or (len(dataclass_types) != 1)
-    # breakpoint()  # TODO
+
     dataclass_insts = _instantiate_dataclasses(
         dataclass_types,
         parsed,
@@ -258,8 +259,8 @@ def _instantiate_dataclasses(
     subparser_fields = {
         field.name
         for dcls_type in dcls_types
-        for field in fields(dcls_type)
-        if _is_dataclass_or_union_of_dataclasses(field.type)
+        for field, field_type in _iter_init_fields(dcls_type)
+        if _dataclass_subclasses(field_type) is not None
     }
     base_kwds = {
         k: v for k, v in parsed.items() if "." not in k and k not in subparser_fields
@@ -269,9 +270,9 @@ def _instantiate_dataclasses(
 
     for dcls_type_i in dcls_types:
         sub_dclasses = {
-            field.name: field.type
-            for field in fields(dcls_type_i)
-            if _is_dataclass_or_union_of_dataclasses(field.type)
+            field.name: field_type
+            for field, field_type in _iter_init_fields(dcls_type_i)
+            if _dataclass_subclasses(field_type) is not None
         }
 
         kwds_i = copy.copy(base_kwds)
@@ -283,7 +284,9 @@ def _instantiate_dataclasses(
                 continue
 
             if _has_union_origin(dcls_union):
-                dclasses = get_args(dcls_union)
+                dclasses = tuple(
+                    dcls for dcls in get_args(dcls_union) if is_dataclass_type(dcls)
+                )
                 dclasses_names = {dcls.__name__: dcls for dcls in dclasses}
                 try:
                     dclass_type = dclasses_names[selected]
@@ -309,7 +312,6 @@ def _instantiate_dataclasses(
         if accept_more_args:
             instance = filter_and_call(
                 dcls_type_i,
-                _fill_all_arguments=True,
                 **kwds_i,
             )
         else:
@@ -336,7 +338,10 @@ def add_dataclass_fields_to_parser(
         parser = ArgumentParser()
     positionals = dict.fromkeys(positionals)
 
-    for field in fields(dataclass_type):
+    for field, field_type in _iter_init_fields(dataclass_type):
+        # Computed fields are not constructor parameters and must not become CLI args.
+        if not field.init:
+            continue
         help = getattr(field, "doc", None)
         if help is None and isinstance(field.metadata.get("doc"), str):
             help = field.metadata["doc"]
@@ -346,7 +351,7 @@ def add_dataclass_fields_to_parser(
         }
 
         if field.default is MISSING and field.default_factory is MISSING:
-            if bool_action != "store" and field.type is bool:
+            if bool_action != "store" and _unwrap_initvar(field_type) is bool:
                 msg = f"Invalid arguments: boolean '{field.name}' without default value is incompatible with {bool_action=}."
                 raise RuntimeError(msg)
             required = True
@@ -363,12 +368,7 @@ def add_dataclass_fields_to_parser(
             msg = f"Invalid field '{field.name}': found values for default and default_factory for the same field."
             raise ValueError(msg)
 
-        if is_dataclass_type(field.type):
-            subclasses = (field.type,)
-        elif _is_union_of_dataclasses(field.type):
-            subclasses = get_args(field.type)
-        else:
-            subclasses = None
+        subclasses = _dataclass_subclasses(field_type)
 
         is_positional_only = (required and posonly_for_required) or (
             field.name in positionals
@@ -395,10 +395,10 @@ def add_dataclass_fields_to_parser(
                 posargs.append(f"{prefix}{dashed_arg_name}")
 
             try:
-                inner_kwds = _get_kwds_for_type(field.type, list_parsing, bool_action)
+                inner_kwds = _get_kwds_for_type(field_type, list_parsing, bool_action)
                 kwds.update(inner_kwds)
             except (ValueError, TypeError, RuntimeError) as err:
-                msg = f"Invalid field '{field.name}': field type '{field.type}' is not supported."
+                msg = f"Invalid field '{field.name}': field type '{field_type}' is not supported."
                 raise type(err)(msg) from err
 
             if is_positional_only and "nargs" not in kwds and not required:
@@ -409,7 +409,7 @@ def add_dataclass_fields_to_parser(
         else:
             subparsers = parser.add_subparsers(
                 dest=f"{argprefix}{field.name}",
-                required=kwds.get("required", False),
+                required=required,
                 help=kwds.get("help", None),
             )
             for subcls in subclasses:
@@ -434,6 +434,7 @@ def _get_kwds_for_type(
     bool_action: BoolAction,
 ) -> Dict[str, Any]:
     """Perform the get kwds for type operation."""
+    field_type = _unwrap_initvar(field_type)
     if bool_action == "bool_optional":
         bool_action = BooleanOptionalAction
     kwds = {}
@@ -467,14 +468,44 @@ def _get_kwds_for_type(
         raise TypeError(msg)
 
 
-def _is_dataclass_or_union_of_dataclasses(x: Any) -> bool:
-    return is_dataclass_type(x) or _is_union_of_dataclasses(x)
+def _dataclass_subclasses(
+    field_type: Any,
+) -> Optional[Tuple[Type[DataclassInstance], ...]]:
+    """Return nested dataclass alternatives, allowing an optional None member."""
+    if is_dataclass_type(field_type):
+        return (field_type,)
+    if not _has_union_origin(field_type):
+        return None
+
+    args = get_args(field_type)
+    subclasses = tuple(arg for arg in args if is_dataclass_type(arg))
+    if subclasses and len(subclasses) + sum(arg is type(None) for arg in args) == len(
+        args
+    ):
+        return subclasses
+    return None
 
 
-def _is_union_of_dataclasses(x: Any) -> bool:
-    return _has_union_origin(x) and all(
-        is_dataclass_type(subcls) for subcls in get_args(x)
-    )
+def _unwrap_initvar(field_type: Any) -> Any:
+    return field_type.type if isinstance(field_type, InitVar) else field_type
+
+
+def _iter_init_fields(
+    dataclass_type: Type[DataclassInstance],
+) -> Iterable[Tuple[Field, Any]]:
+    """Yield constructor fields with resolved annotations, including InitVars."""
+    try:
+        resolved_types = get_type_hints(dataclass_type)
+    except (NameError, TypeError):
+        resolved_types = {}
+
+    normal_fields = {field.name: field for field in fields(dataclass_type)}
+    for name, field in dataclass_type.__dataclass_fields__.items():
+        field_type = resolved_types.get(name, field.type)
+        if name in normal_fields:
+            yield normal_fields[name], field_type
+        elif isinstance(field_type, InitVar):
+            yield field, field_type
 
 
 # ALIASES

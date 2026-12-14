@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.6.10] UNRELEASED
+### Fixed
+- yaml loading with def
+- argparse integration with InitVar
+- argparse integration with init=False
+- argparse integration with nested optional dcls
+- argparse integration with optional nested field missing.
+
 ## [0.6.9] 2026-11-21
 ### Added
 - Support Python 3.15.

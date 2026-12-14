@@ -4,7 +4,7 @@
 import io
 from argparse import Namespace
 from pathlib import Path
-from typing import Any, Iterable, Literal, Mapping, Optional, Union
+from typing import Any, Iterable, Mapping, Optional, Union, get_args
 
 from pythonwrench.cast import as_builtin
 from pythonwrench.functools import function_alias
@@ -154,8 +154,9 @@ def load_yaml(
     source: Union[str, Path, io.TextIOBase],
     /,
     *,
+    on_error: OnError = "raise",
     Loader: YamlLoaders = SafeLoader,
-    on_error: Literal["raise", "ignore"] = "raise",
+    default: Any = None,
 ) -> Any:
     """Load YAML from filepath or opened file."""
     return _load_base(
@@ -164,6 +165,7 @@ def load_yaml(
         source,
         on_error=on_error,
         Loader=Loader,
+        default=default,
     )
 
 
@@ -174,6 +176,7 @@ def loads_yaml(
     *,
     on_error: OnError = "raise",
     Loader: YamlLoaders = SafeLoader,
+    default: Any = None,
 ) -> Any:
     """Load YAML from string and text-io stream."""
     return _loads_base(
@@ -182,6 +185,7 @@ def loads_yaml(
         source,
         on_error=on_error,
         Loader=Loader,
+        default=default,
     )
 
 
@@ -228,16 +232,19 @@ def _parse_yaml(
     source: Union[str, io.TextIOBase],
     *,
     on_error: OnError,
+    Loader: YamlLoaders,
     default: Any,
-    Loader: YamlLoaders = SafeLoader,
 ) -> Any:
     try:
         return yaml.load(source, Loader=Loader)  # type: ignore
-    except (ScannerError, ParserError):
-        if on_error == "ignore":
+    except (ScannerError, ParserError) as err:
+        if on_error in ("return_default", "ignore"):
             return default
-        else:
+        elif on_error == "raise":
             raise
+        else:
+            msg = f"Invalid argument {on_error=}. (expected one of {get_args(OnError)})"
+            raise ValueError(msg) from err
 
 
 class IgnoreTagLoader(SafeLoader):  # type: ignore
